@@ -1,76 +1,71 @@
 import { useState, useRef, useEffect } from 'react'
-import { RotateCcw, Scan, Check, Rotate3D } from 'lucide-react'
+import {
+  RotateCcw,
+  Scan,
+  Check,
+  Play,
+  Pause,
+  Maximize,
+  Minimize,
+} from 'lucide-react'
 import '@google/model-viewer'
+import Panorama from './Panorama'
 
-const finishes = [
-  ['Tangerine', '#f96428'],
-  ['Sage', '#8caa92'],
-  ['Ivory', '#efdfc3'],
-  ['Cobalt', '#365de3'],
-]
-const angle = '34deg 70deg 100%'
-export default function Viewer() {
+function Model({ src, item, color, spin, reset }) {
   const ref = useRef(null)
-  const [color, setColor] = useState(0)
   const [status, setStatus] = useState('loading')
-  const [message, setMessage] = useState('')
   useEffect(() => {
     const el = ref.current
-    function ready() {
-      setStatus('ready')
-    }
-    function fail() {
-      setStatus('error')
-    }
-    function ar(e) {
-      setMessage(
-        e.detail.status === 'failed' ? 'AR unavailable. Continue in 3D.' : '',
-      )
-    }
+    const ready = () => setStatus('ready'),
+      fail = () => setStatus('error')
     el.addEventListener('load', ready)
     el.addEventListener('error', fail)
-    el.addEventListener('ar-status', ar)
     if (el.loaded) ready()
     return () => {
       el.removeEventListener('load', ready)
       el.removeEventListener('error', fail)
-      el.removeEventListener('ar-status', ar)
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') {
-      const material = ref.current.model.materials.find(
-        (m) => m.name === 'Fabric',
-      )
-      material?.pbrMetallicRoughness.setBaseColorFactor(finishes[color][1])
+    if (status === 'ready' && item.colors) {
+      ref.current.model.materials
+        .find((m) => m.name === item.material)
+        ?.pbrMetallicRoughness.setBaseColorFactor(item.colors[color][1])
     }
-  }, [color, status])
-  function reset() {
-    ref.current.cameraOrbit = angle
-    ref.current.fieldOfView = '30deg'
-    ref.current.jumpCameraToGoal()
-  }
+  }, [item, color, status])
+  useEffect(() => {
+    const el = ref.current
+    el.autoRotate = spin
+  }, [spin])
+  useEffect(() => {
+    if (!reset) return
+    const el = ref.current
+    el.cameraOrbit = item.angle
+    el.fieldOfView = '30deg'
+    el.resetTurntableRotation()
+    el.jumpCameraToGoal()
+  }, [item, reset])
   return (
-    <div className="stage" id="demo">
-      <div className="orbit"></div>
+    <>
       <model-viewer
         ref={ref}
-        src="/forma.glb"
-        alt="Forma lounge chair with a chrome frame and ribbed upholstery"
+        src={src}
+        alt={item.title}
         camera-controls=""
         disable-pan=""
         interaction-prompt="none"
-        camera-orbit={angle}
+        camera-orbit={item.angle}
         field-of-view="30deg"
-        shadow-intensity="1.4"
-        shadow-softness=".85"
-        exposure="1.15"
-        ar=""
+        shadow-intensity="1.3"
+        exposure="1.05"
+        rotation-per-second="20deg"
+        auto-rotate-delay="300"
+        ar={item.material === 'Fabric' ? '' : undefined}
         ar-modes="webxr scene-viewer quick-look"
         ar-scale="fixed"
       >
         <button slot="ar-button" className="ar">
-          <Scan size={18} />
+          <Scan size={17} />
           View in my room
         </button>
       </model-viewer>
@@ -81,41 +76,164 @@ export default function Viewer() {
             : '3D unavailable. Check WebGL and reload.'}
         </p>
       )}
-      <div className="hint">
-        <Rotate3D size={18} /> Drag to rotate
+    </>
+  )
+}
+export default function Viewer({ index, onSelect, demos }) {
+  const base = demos[index]
+  const [photo, setPhoto] = useState(false)
+  const [color, setColor] = useState(0),
+    [mode, setMode] = useState(0),
+    [spin, setSpin] = useState(false),
+    [reset, setReset] = useState(0),
+    [large, setLarge] = useState(false)
+  const tour = index === 3 && mode === 1
+  const item =
+    index === 1 && mode === 1 && base.photo
+      ? { ...base, angle: '0deg 0.1deg 100%' }
+      : base
+  const src =
+    index === 1 && mode === 1 && !base.photo
+      ? '/showcase/layers.glb'
+      : item.model
+  useEffect(() => {
+    if (!large) return
+    function escape(e) {
+      if (e.key === 'Escape') setLarge(false)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', escape)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', escape)
+    }
+  }, [large])
+  return (
+    <div
+      className={
+        'stage' + (large ? ' enlarged' : '') + (tour ? ' touring' : '')
+      }
+      id="demo"
+    >
+      <div className="orbit" />
+      {photo ? (
+        <img
+          className="reference"
+          src={item.photo}
+          alt={item.title + ' reference'}
+        />
+      ) : tour ? (
+        <Panorama
+          file={item.photo ? '/collection/hotel.jpg' : '/showcase/suite.jpg'}
+          reset={reset}
+          spin={spin}
+        />
+      ) : (
+        <Model key={src + item.angle} {...{ src, item, color, spin, reset }} />
+      )}
+      <div className={'tools' + (photo ? ' still' : '')}>
+        {item.photo && (
+          <button
+            className="compare"
+            onClick={() => {
+              setSpin(false)
+              setPhoto(!photo)
+            }}
+          >
+            {photo ? '3D view' : 'Original photo'}
+          </button>
+        )}
+        {!photo && (
+          <>
+            <button
+              aria-label={spin ? 'Pause rotation' : 'Auto rotate'}
+              title={spin ? 'Pause rotation' : 'Auto rotate'}
+              onClick={() => setSpin(!spin)}
+            >
+              {spin ? <Pause size={15} /> : <Play size={15} />}{' '}
+              {spin ? 'Pause' : 'Spin'}
+            </button>
+            <button
+              aria-label="Reset camera"
+              title="Reset camera"
+              onClick={() => {
+                setSpin(false)
+                setReset(reset + 1)
+              }}
+            >
+              <RotateCcw size={17} />
+            </button>
+          </>
+        )}
+        <button
+          aria-label={large ? 'Close expanded view' : 'Expand view'}
+          onClick={() => setLarge(!large)}
+        >
+          {large ? <Minimize size={17} /> : <Maximize size={17} />}
+        </button>
       </div>
-      <button
-        className="reset"
-        onClick={reset}
-        aria-label="Reset camera"
-        title="Reset camera"
-      >
-        <RotateCcw size={17} />
-      </button>
       <div className="controls">
         <div>
-          <strong>Forma Lounge</strong>
-          <small aria-live="polite">
-            {message || finishes[color][0] + ' fabric'}
+          <strong>{item.title}</strong>
+          <small>
+            {photo
+              ? 'Original photograph'
+              : item.colors
+                ? item.colors[color][0] + ' ' + item.material.toLowerCase()
+                : tour
+                  ? 'Drag to look around'
+                  : index === 1
+                    ? 'Vegetarian · Demo'
+                    : 'Room model'}
           </small>
         </div>
-        <div className="swatches">
-          {finishes.map(([name, hex], i) => (
+        {photo ? (
+          <button className="back3d" onClick={() => setPhoto(false)}>
+            Back to 3D
+          </button>
+        ) : item.colors ? (
+          <div className="swatches">
+            {item.colors.map(([name, hex], i) => (
+              <button
+                key={name}
+                aria-label={name}
+                title={name}
+                aria-pressed={i === color}
+                onClick={() => setColor(i)}
+                style={{ background: hex }}
+              >
+                {color === i && (
+                  <Check size={15} color={i === 2 ? 'black' : 'white'} />
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="modes">
+            {item.modes.map((name, i) => (
+              <button
+                key={name}
+                aria-pressed={mode === i}
+                onClick={() => setMode(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {!large && (
+        <div className="stepper">
+          {demos.map((demo, i) => (
             <button
-              key={name}
-              aria-label={name}
-              title={name}
-              aria-pressed={i === color}
-              onClick={() => setColor(i)}
-              style={{ background: hex }}
-            >
-              {color === i && (
-                <Check size={15} color={i === 2 ? 'black' : 'white'} />
-              )}
-            </button>
+              key={demo.name}
+              aria-label={'Show ' + demo.name}
+              aria-pressed={index === i}
+              onClick={() => onSelect(i)}
+            />
           ))}
         </div>
-      </div>
+      )}
     </div>
   )
 }

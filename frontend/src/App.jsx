@@ -1,43 +1,10 @@
 import { useState } from 'react'
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Armchair,
-  CarFront,
-  Utensils,
-  BedDouble,
-  Menu,
-  X,
-  Box,
-} from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Menu, X, Box } from 'lucide-react'
+import PhotoSpin from './PhotoSpin'
+import { demos as collection, classics } from './demos'
+import Business from './Business'
 import Viewer from './Viewer'
 
-const industries = [
-  [
-    'Furniture',
-    Armchair,
-    'Try a new finish',
-    'Rotate the Forma lounge chair, compare four fabrics and preview its size in your room on supported devices.',
-  ],
-  [
-    'Restaurants',
-    Utensils,
-    'Explore a dish before ordering',
-    'Scan a table QR code to see a dish in 3D, check the ingredients and compare restaurant-verified portion sizes.',
-  ],
-  [
-    'Automobiles',
-    CarFront,
-    'Compare trims up close',
-    'Explore paint colours and wheels, compare specifications and request a test drive from a dealer.',
-  ],
-  [
-    'Hotels',
-    BedDouble,
-    'Step inside a room',
-    'Take a 360° tour, compare room layouts and check the view before choosing a stay.',
-  ],
-]
 const plans = [
   ['Launch', '0', '5 items', 'Basic 3D viewing'],
   ['Starter', '499', '25 items', 'QR codes and engagement reports'],
@@ -59,25 +26,33 @@ function Logo() {
 export default function App() {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState(0)
-  const [, SymbolIcon, title, description] = industries[selected]
+  const [classic, setClassic] = useState(false)
+  const demos = classic ? classics : collection
+  const item = demos[selected]
+  function choose(i) {
+    setSelected(i)
+    if (window.innerWidth <= 850)
+      document.getElementById('demo')?.scrollIntoView({ block: 'center' })
+  }
   return (
-    <div id="home">
+    <div id="home" style={{ '--accent': item.accent }}>
       <header>
         <div className="wrap bar">
           <Logo />
           <nav id="nav" className={open ? 'open' : ''}>
-            {['Industries', 'How it works', 'Pricing'].map((name, i) => (
+            {['Industries', 'Photo studio', 'Pricing'].map((name, i) => (
               <a
                 key={name}
                 onClick={() => setOpen(false)}
-                href={['#industries', '#how', '#pricing'][i]}
+                href={['#industries', '#studio', '#pricing'][i]}
               >
                 {name}
               </a>
             ))}
           </nav>
-          <a className="pill" href="#demo" onClick={() => setOpen(false)}>
-            Try 3D demo <ArrowUpRight size={17} />
+          <Business />
+          <a className="pill" href="#studio" onClick={() => setOpen(false)}>
+            Try your photos <ArrowUpRight size={17} />
           </a>
           <button
             className="mobile"
@@ -92,78 +67,71 @@ export default function App() {
       </header>
       <main className="wrap">
         <section className="hero">
-          <div className="copy">
+          <div className="copy" key={item.name}>
             <div className="eyebrow">
               <Box size={18} />
-              Interactive 3D & AR
+              {item.name} · Interactive 3D
             </div>
             <h1>
-              See it before
+              {item.headline[0]}
               <br />
-              you <em>choose.</em>
+              <em>{item.headline[1]}</em>
             </h1>
-            <p>
-              Explore products in 3D, place them in your space and step inside
-              rooms from your browser.
-            </p>
-            <a className="primary" href="#industries">
-              Explore industries <ArrowDown size={18} />
-            </a>
-          </div>
-          <Viewer />
-        </section>
-        <section id="industries">
-          <div className="tabs">
-            {industries.map(([name, Icon], i) => (
-              <button
-                key={name}
-                aria-pressed={i === selected}
-                onClick={() => setSelected(i)}
-              >
-                <Icon size={23} />
-                {name}
-              </button>
-            ))}
-          </div>
-          <div className="detail">
-            <div>
-              <div className="eyebrow">
-                <SymbolIcon size={19} />
-                {selected ? 'Planned experience' : 'Live demo'}
-              </div>
-              <h2>{title}</h2>
-            </div>
-            <div>
-              <p>{description}</p>
-              {!selected && (
-                <a className="link" href="#demo">
-                  View the chair <ArrowUpRight size={17} />
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
-        <section id="how" className="block-section">
-          <h2>How the demo works</h2>
-          <div className="grid gap-8 md:grid-cols-3">
-            {['Drag to explore', 'Switch finishes', 'Place in your room'].map(
-              (name, i) => (
-                <article key={name}>
-                  <h3>{name}</h3>
-                  <p>
-                    {
-                      [
-                        'Drag the chair to rotate it. Pinch or scroll to zoom, and use the reset button to return to the original view.',
-                        'Choose a fabric swatch to change the upholstery while keeping the same viewing angle.',
-                        'On a supported phone, tap “View in my room” and allow camera access. If AR is unavailable, the 3D viewer stays open.',
-                      ][i]
-                    }
-                  </p>
-                </article>
-              ),
+            <p>{item.copy}</p>
+            {!classic && (
+              <small>
+                3D interpretation from one photo · Approximate scale
+              </small>
             )}
+            <button
+              className="primary"
+              onClick={() => choose((selected + 1) % 4)}
+            >
+              Next demo <ArrowRight size={19} />
+            </button>
+            <button
+              className="collection-toggle"
+              onClick={() => setClassic(!classic)}
+            >
+              {classic ? 'Photo collection' : 'View earlier demos'}
+            </button>
           </div>
+          <Viewer
+            demos={demos}
+            key={item.title}
+            index={selected}
+            onSelect={setSelected}
+          />
         </section>
+        <section
+          id="industries"
+          className="rail"
+          aria-label="Choose an industry"
+        >
+          {demos.map((d, i) => (
+            <button
+              key={d.name}
+              aria-pressed={i === selected}
+              onClick={() => choose(i)}
+              style={{ '--tone': d.accent }}
+            >
+              <img
+                alt=""
+                src={
+                  (classic ? '/showcase/thumb' : '/collection/thumb') +
+                  i +
+                  '.webp'
+                }
+              />
+              <span>
+                {d.name}
+                <small>{d.title}</small>
+              </span>
+              <ArrowUpRight size={17} />
+            </button>
+          ))}
+        </section>
+        <PhotoSpin />
         <section className="block-section" id="pricing">
           <h2>Proposed plans</h2>
           <p>

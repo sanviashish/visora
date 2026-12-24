@@ -1,0 +1,92 @@
+.business-button,
+.business-top,
+.business-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.business-button:hover,
+.business-row button {
+  color: var(--accent);
+}
+.business {
+  background: #19191a;
+  color: white;
+  border: 1px solid #414142;
+  max-height: 88dvh;
+  border-radius: 22px;
+  width: min(480px, 94vw);
+  margin: auto;
+  padding: clamp(18px, 4vw, 34px);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.business::backdrop {
+  background: #000b;
+  backdrop-filter: blur(6px);
+}
+.business-top {
+  justify-content: space-between;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  margin-bottom: 22px;
+}
+.business h2 {
+  font-size: 31px;
+  margin-bottom: 12px;
+}
+.business form,
+.business label {
+  display: grid;
+  gap: 9px;
+}
+.business form {
+  margin: 20px 0;
+  gap: 16px;
+}
+.business select,
+.business input {
+  border: 1px solid #484848;
+  background: #101011;
+  border-radius: 10px;
+  font-size: 16px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.business :is(select, input):focus {
+  outline: 2px solid var(--accent);
+}
+.business .primary {
+  margin: 0;
+  justify-content: center;
+  width: 100%;
+  padding: 13px;
+}
+.business p {
+  font-size: 14px;
+}
+.business [role='status'] {
+  color: #ffbc99;
+}
+.business-row {
+  border-top: 1px solid #444;
+  margin: 14px 0;
+  padding-top: 14px;
+  gap: 16px;
+}
+.business-row span {
+  flex: 1;
+}
+.business button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 980px) {
+  .bar .pill {
+    display: none;
+  }
+  .business-button {
+    margin-left: auto;
+  }
+}
