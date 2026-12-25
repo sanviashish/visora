@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { db } from './db'
+import { Publish } from './Spin'
 import { X, Store } from 'lucide-react'
 import './business.css'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-const db =
-  url?.startsWith('https://') && key?.startsWith('sb_publishable_')
-    ? createClient(url, key)
-    : null
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: 'INR',
@@ -137,7 +132,9 @@ function Catalogue({ user }) {
     async function load() {
       const { data: rows, error } = await db
         .from('businesses')
-        .select('id,name,industry,products(id,name,price_inr,created_at)')
+        .select(
+          'id,name,industry,products(id,name,price_inr,created_at,spin_key,spin_file,spin_count)',
+        )
         .eq('owner_id', user.id)
         .limit(1)
       if (!current) return
@@ -205,7 +202,7 @@ function Catalogue({ user }) {
       )
       form.reset()
       setEdit(null)
-      setMessage('Saved to your private catalogue.')
+      setMessage('Saved to your catalogue.')
     })
   }
   function remove(item) {
@@ -218,6 +215,8 @@ function Catalogue({ user }) {
         .select('id')
         .single()
       if (error) throw error
+      if (item.spin_file)
+        await db.storage.from('visora-spins').remove([item.spin_file])
       if (edit?.id === item.id) setEdit(null)
       setItems((old) => old.filter((row) => row.id !== item.id))
     })
@@ -257,7 +256,7 @@ function Catalogue({ user }) {
           <h2>{business?.name ?? 'Set up your business'}</h2>
           {business && (
             <p>
-              {business.industry} · Private catalogue ({items.length})
+              {business.industry} · Catalogue ({items.length})
             </p>
           )}
           <form key={edit?.id ?? business?.id ?? 'profile'} onSubmit={submit}>
@@ -318,27 +317,36 @@ function Catalogue({ user }) {
       )}
       <p role="status">{message}</p>
       {items.map((item) => (
-        <div key={item.id} className="business-row">
-          <span>
-            {item.name}
-            <small>{money.format(item.price_inr)}</small>
-          </span>
-          <button
+        <div key={item.id}>
+          <div className="business-row">
+            <span>
+              {item.name}
+              <small>{money.format(item.price_inr)}</small>
+            </span>
+            <button
+              disabled={busy}
+              onClick={() => {
+                setEdit(item)
+                setMessage('')
+                document
+                  .querySelector('.business form input')
+                  ?.closest('form')
+                  .scrollIntoView()
+              }}
+            >
+              Edit
+            </button>
+            <button disabled={busy} onClick={() => remove(item)}>
+              Delete
+            </button>
+          </div>
+          <Publish
+            item={item}
             disabled={busy}
-            onClick={() => {
-              setEdit(item)
-              setMessage('')
-              document
-                .querySelector('.business form input')
-                ?.closest('form')
-                .scrollIntoView()
-            }}
-          >
-            Edit
-          </button>
-          <button disabled={busy} onClick={() => remove(item)}>
-            Delete
-          </button>
+            saved={(row) =>
+              setItems((old) => old.map((x) => (x.id === row.id ? row : x)))
+            }
+          />
         </div>
       ))}
     </>

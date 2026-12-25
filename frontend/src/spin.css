@@ -1,0 +1,86 @@
+.vr-page {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top, #312659, #090914 70%);
+  color: white;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.vr-page article {
+  width: min(100%, 460px);
+  min-width: 0;
+}
+.vr-page small,
+.vr-panel summary,
+.vr-code a {
+  color: #70f6da;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+.vr-page p {
+  margin-top: 32px;
+  color: #cec8ef;
+}
+.vr-page h1 {
+  font-size: clamp(28px, 7vw, 42px);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+  margin: 6px 0;
+}
+.vr-page strong {
+  font-size: 22px;
+  color: #70f6da;
+}
+.vr-view {
+  margin: 20px 0;
+}
+.vr-view [role='img'] {
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background-repeat: no-repeat;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.vr-view > div + div,
+.vr-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.vr-view button,
+.vr-panel > button,
+.vr-page button {
+  background: #393350;
+  color: white;
+  padding: 11px 16px;
+  border-radius: 40px;
+  font-weight: bold;
+}
+.vr-panel {
+  font-size: 14px;
+  padding: 12px;
+  background: #262339;
+  border-radius: 14px;
+}
+.vr-panel label,
+.vr-panel p {
+  margin: 12px 0;
+}
+.vr-panel input {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+.vr-panel summary {
+  cursor: pointer;
+  letter-spacing: 0;
+}
+.vr-code img {
+  display: block;
+  margin-bottom: 6px;
+}

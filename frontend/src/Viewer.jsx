@@ -8,7 +8,8 @@ import {
   Maximize,
   Minimize,
 } from 'lucide-react'
-import '@google/model-viewer'
+const hasGL = Boolean(document.createElement('canvas').getContext('webgl2'))
+if (hasGL) await import('@google/model-viewer')
 import Panorama from './Panorama'
 
 function Model({ src, item, color, spin, reset }) {
@@ -116,7 +117,13 @@ export default function Viewer({ index, onSelect, demos }) {
       id="demo"
     >
       <div className="orbit" />
-      {photo ? (
+      {!hasGL ? (
+        item.photo ? (
+          <img className="reference" src={item.photo} alt={item.title} />
+        ) : (
+          <p>3D preview requires WebGL 2.</p>
+        )
+      ) : photo ? (
         <img
           className="reference"
           src={item.photo}
@@ -187,7 +194,13 @@ export default function Viewer({ index, onSelect, demos }) {
                     : 'Room model'}
           </small>
         </div>
-        {photo ? (
+        {!hasGL ? (
+          item.photo ? (
+            <img className="reference" src={item.photo} alt={item.title} />
+          ) : (
+            <p>3D preview requires WebGL 2.</p>
+          )
+        ) : photo ? (
           <button className="back3d" onClick={() => setPhoto(false)}>
             Back to 3D
           </button>
