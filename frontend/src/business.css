@@ -10,7 +10,7 @@
   color: var(--accent);
 }
 .business {
-  background: #19191a;
+  background: #301e15;
   color: white;
   border: 1px solid #414142;
   max-height: 88dvh;
@@ -48,7 +48,7 @@
 .business select,
 .business input {
   border: 1px solid #484848;
-  background: #101011;
+  background: #1c100b;
   border-radius: 10px;
   font-size: 16px;
   padding: 12px;

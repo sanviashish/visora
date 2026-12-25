@@ -1,6 +1,6 @@
 .vr-page {
   min-height: 100dvh;
-  background: radial-gradient(ellipse at top, #312659, #090914 70%);
+  background: radial-gradient(ellipse at top, #513324, #1c100b 70%);
   color: white;
   display: grid;
   place-items: center;
@@ -14,13 +14,13 @@
 .vr-page small,
 .vr-panel summary,
 .vr-code a {
-  color: #70f6da;
+  color: #edf74e;
   letter-spacing: 0.06em;
   font-weight: 700;
 }
 .vr-page p {
   margin-top: 32px;
-  color: #cec8ef;
+  color: #ebdcc9;
 }
 .vr-page h1 {
   font-size: clamp(28px, 7vw, 42px);
@@ -30,7 +30,7 @@
 }
 .vr-page strong {
   font-size: 22px;
-  color: #70f6da;
+  color: #edf74e;
 }
 .vr-view {
   margin: 20px 0;
@@ -55,7 +55,7 @@
 .vr-view button,
 .vr-panel > button,
 .vr-page button {
-  background: #393350;
+  background: #513324;
   color: white;
   padding: 11px 16px;
   border-radius: 40px;
@@ -64,7 +64,7 @@
 .vr-panel {
   font-size: 14px;
   padding: 12px;
-  background: #262339;
+  background: #301e15;
   border-radius: 14px;
 }
 .vr-panel label,

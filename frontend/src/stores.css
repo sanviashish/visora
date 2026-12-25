@@ -1,9 +1,9 @@
 .vs-page {
   min-height: 100dvh;
   background:
-    radial-gradient(ellipse at 78% 0, #342668, transparent 58%), #09091a;
-  color: #f5f5ff;
-  --accent: #70f5eb;
+    radial-gradient(ellipse at 78% 0, #513324, transparent 58%), #1c100b;
+  color: #ebdcc9;
+  --accent: #edf74e;
   overflow-wrap: anywhere;
 }
 .vs-wrap {
@@ -35,7 +35,7 @@
 .vs-profile a,
 .vs-profile span,
 .vs-page strong {
-  color: #72f5e7;
+  color: #edf74e;
   font-weight: 700;
 }
 .vs-page small {
@@ -56,7 +56,7 @@
 .vs-hero {
   align-items: flex-start;
   gap: 24px;
-  background: linear-gradient(120deg, #353a7744, #714ddb30);
+  background: linear-gradient(120deg, #82563544, #82563530);
   border: 1px solid #eee2;
   padding: clamp(18px, 4vw, 46px);
   border-radius: 26px;
@@ -69,8 +69,8 @@
 .vs-logo {
   width: 68px;
   height: 68px;
-  background: linear-gradient(140deg, #83f4eb, #bca8ff);
-  color: #18132d;
+  background: linear-gradient(140deg, #edf74e, #edf74e);
+  color: #1c100b;
   font-size: 24px;
   font-weight: 800;
   border-radius: 18px;
@@ -101,7 +101,7 @@ img.vs-logo {
 .vs-search {
   flex-wrap: nowrap;
   width: min(100%, 540px);
-  background: #06061c88;
+  background: #24160f88;
 }
 .vs-search input {
   outline: none;
@@ -113,7 +113,7 @@ img.vs-logo {
   font-size: 16px;
 }
 .vs-search:focus-within {
-  border-color: #70f5eb;
+  border-color: #edf74e;
 }
 .vs-tags {
   margin: 20px 0;
@@ -124,8 +124,8 @@ img.vs-logo {
   padding: 9px 15px;
 }
 .vs-page button[aria-pressed='true'] {
-  background: #70f5eb;
-  color: #101126;
+  background: #edf74e;
+  color: #1c100b;
   font-weight: bold;
 }
 .vs-grid {
@@ -143,7 +143,7 @@ img.vs-logo {
 }
 .vs-card:hover,
 .vs-card:focus-visible {
-  border-color: #70f5eb;
+  border-color: #edf74e;
   transform: translateY(-3px);
 }
 .vs-shop,
@@ -155,22 +155,22 @@ img.vs-logo {
 }
 .vs-thumb {
   aspect-ratio: 1;
-  background: linear-gradient(140deg, #2c2751, #12142d);
+  background: linear-gradient(140deg, #301e15, #1c100b);
   padding: 15px;
 }
 .vs-thumb span {
   display: inline-block;
-  background: #101028df;
+  background: #24160fdf;
   border-radius: 30px;
   padding: 6px 12px;
   font-size: 13px;
 }
 .vs-muted {
   padding: 26px 0;
-  color: #dad6fa;
+  color: #ebdcc9;
 }
 .vs-profile {
-  background: #242044;
+  background: #301e15;
   border-radius: 14px;
   padding: 14px;
   margin-top: 15px;
@@ -185,7 +185,7 @@ img.vs-logo {
 }
 .vs-profile small {
   font-size: 13px;
-  color: #d9d6f3;
+  color: #ebdcc9;
   line-height: 1.5;
 }
 .vs-profile .vs-form,
@@ -194,7 +194,7 @@ img.vs-logo {
 }
 .vs-profile input[type='file']::file-selector-button,
 .vr-panel input::file-selector-button {
-  background: #6351b5;
+  background: #513324;
   color: white;
   border-radius: 8px;
   margin-right: 8px;

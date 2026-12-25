@@ -1,3 +1,4 @@
+import Signature from './Signature'
 import { useState, useEffect, useRef } from 'react'
 import { Search, MapPin, ArrowUpRight, Phone, Mail } from 'lucide-react'
 import { db } from './db'
@@ -219,13 +220,7 @@ export default function Stores({ slug }) {
     <div className="vs-page">
       <div className="vs-wrap">
         <div className="vs-row vs-top">
-          <a className="logo" href="/">
-            <span>
-              <i />
-              <i />
-            </span>
-            Visora
-          </a>
+          <a className="iv-logo" href="/"><Signature /></a>
           <a href={slug ? '/stores' : '/'}>{slug ? 'All stores' : 'Home'} ↗</a>
         </div>
         {!slug && (

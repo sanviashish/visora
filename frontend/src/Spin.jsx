@@ -36,7 +36,7 @@ async function sheet(files) {
     throw Error('Try fewer photos in Chrome or Edge.')
   return blob
 }
-function Rotate({ src, count, title }) {
+export function Rotate({ src, count, title }) {
   const [frame, set] = useState(0),
     drag = useRef(null)
   const go = (n) => set(((n % count) + count) % count)

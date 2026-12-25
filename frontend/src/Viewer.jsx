@@ -1,3 +1,4 @@
+import { Rotate } from './Spin'
 import { useState, useRef, useEffect } from 'react'
 import {
   RotateCcw,
@@ -82,6 +83,7 @@ function Model({ src, item, color, spin, reset }) {
 }
 export default function Viewer({ index, onSelect, demos }) {
   const base = demos[index]
+
   const [photo, setPhoto] = useState(false)
   const [color, setColor] = useState(0),
     [mode, setMode] = useState(0),
@@ -109,6 +111,12 @@ export default function Viewer({ index, onSelect, demos }) {
       window.removeEventListener('keydown', escape)
     }
   }, [large])
+  if (!hasGL && base.model === '/forma.glb')
+    return (
+      <div id="demo" className="iv-fallback">
+        <Rotate src="/editorial/angles.webp" count={12} title={base.title} />
+      </div>
+    )
   return (
     <div
       className={
@@ -121,7 +129,11 @@ export default function Viewer({ index, onSelect, demos }) {
         item.photo ? (
           <img className="reference" src={item.photo} alt={item.title} />
         ) : (
-          <p>3D preview requires WebGL 2.</p>
+          <img
+            className="reference"
+            src={'/showcase/thumb' + index + '.webp'}
+            alt={item.title}
+          />
         )
       ) : photo ? (
         <img
@@ -198,7 +210,11 @@ export default function Viewer({ index, onSelect, demos }) {
           item.photo ? (
             <img className="reference" src={item.photo} alt={item.title} />
           ) : (
-            <p>3D preview requires WebGL 2.</p>
+            <img
+              className="reference"
+              src={'/showcase/thumb' + index + '.webp'}
+              alt={item.title}
+            />
           )
         ) : photo ? (
           <button className="back3d" onClick={() => setPhoto(false)}>
