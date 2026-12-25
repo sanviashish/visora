@@ -1,10 +1,11 @@
+import { labels, storePath } from './labels'
 import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import './spin.css'
 const store = () => db.storage.from('visora-spins')
 async function sheet(files) {
   if (files.length < 6 || files.length > 24)
-    throw Error('Choose 6–24 photos of one dish.')
+    throw Error('Choose 6–24 photos of one item.')
   const canvas = document.createElement('canvas')
   canvas.width = 1920
   canvas.height = 480 * Math.ceil(files.length / 4)
@@ -77,9 +78,9 @@ function Rotate({ src, count, title }) {
     </div>
   )
 }
-function Code({ id }) {
+export function Code({ id, master = false }) {
   const [png, set] = useState('')
-  const link = location.origin + '/?dish=' + id
+  const link = location.origin + (master ? storePath(id) : '/?dish=' + id)
   useEffect(() => {
     import('qrcode')
       .then((m) => m.default.toDataURL(link, { width: 900, margin: 4 }))
@@ -90,8 +91,8 @@ function Code({ id }) {
     <div className="vr-code">
       {png && png !== 'error' ? (
         <a href={png} download={'Visora-' + id + '.png'}>
-          <img width="132" alt="Dish QR" src={png} />
-          Download QR ↓
+          <img width="132" alt={master ? 'Store QR' : 'Product QR'} src={png} />
+          {master ? 'Download master QR ↓' : 'Download QR ↓'}
         </a>
       ) : png === 'error' ? (
         'QR unavailable'
@@ -198,7 +199,7 @@ export function Publish({ item, saved, disabled }) {
             title={item.name}
           />
           <p>
-            Anyone with the link can see the business, dish, price and photos.
+            Anyone with the link can see the business, item, price and photos.
           </p>
           <button
             className="primary"
@@ -222,11 +223,11 @@ export function Dish({ token }) {
     let active = true,
       url
     async function load() {
-      if (!db) throw Error('Menu connection unavailable.')
+      if (!db) throw Error('Viewer connection unavailable.')
       const { data, error } = await db.rpc('visora_dish', { q: token })
-      if (error) throw Error('Could not load this menu. Check your connection.')
+      if (error) throw Error('Could not load this item. Check your connection.')
       if (!data)
-        throw Error('This item is unavailable. Please ask the restaurant.')
+        throw Error('This item is unavailable. Please ask the business.')
       const file = await store().download(data.file)
       if (file.error) throw Error('Photos unavailable. Please retry.')
       if (active) {
@@ -246,16 +247,24 @@ export function Dish({ token }) {
   return (
     <div className="vr-page">
       <article>
-        <small>VISORA / 360° PHOTO MENU</small>
+        <small>VISORA / {labels(dish?.industry)[0].toUpperCase()} · 360°</small>
         {dish ? (
           <>
             <p>{dish.venue}</p>
             <h1>{dish.dish}</h1>
-            <strong>₹{Number(dish.price).toLocaleString('en-IN')}</strong>
+            <strong>
+              ₹{Number(dish.price).toLocaleString('en-IN')}
+              {dish.industry === 'Hotels' ? ' / night' : ''}
+            </strong>
             <Rotate src={dish.url} count={dish.frames} title={dish.dish} />
+            {dish.slug && (
+              <a className="vs-back" href={storePath(dish.slug)}>
+                Explore {dish.venue} · {labels(dish.industry)[0]} ↗
+              </a>
+            )}
           </>
         ) : (
-          <p role="status">{error || 'Loading your dish…'}</p>
+          <p role="status">{error || 'Loading item…'}</p>
         )}
         {error && <button onClick={() => location.reload()}>Retry</button>}
       </article>

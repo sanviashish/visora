@@ -40,6 +40,9 @@ export default function App() {
         <div className="wrap bar">
           <Logo />
           <nav id="nav" className={open ? 'open' : ''}>
+            <a href="/stores" className="vs-find">
+              Find stores
+            </a>
             {['Industries', 'Photo studio', 'Pricing'].map((name, i) => (
               <a
                 key={name}

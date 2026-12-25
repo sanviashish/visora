@@ -1,3 +1,5 @@
+import Profile from './Profile'
+import { labels } from './labels'
 import { useEffect, useRef, useState } from 'react'
 import { db } from './db'
 import { Publish } from './Spin'
@@ -133,7 +135,7 @@ function Catalogue({ user }) {
       const { data: rows, error } = await db
         .from('businesses')
         .select(
-          'id,name,industry,products(id,name,price_inr,created_at,spin_key,spin_file,spin_count)',
+          'id,name,industry,store_slug,store_live,store_logo,store_address,store_phone,store_email,products(id,name,price_inr,created_at,spin_key,spin_file,spin_count)',
         )
         .eq('owner_id', user.id)
         .limit(1)
@@ -256,12 +258,23 @@ function Catalogue({ user }) {
           <h2>{business?.name ?? 'Set up your business'}</h2>
           {business && (
             <p>
-              {business.industry} · Catalogue ({items.length})
+              {business.industry} · {labels(business.industry)[0]} (
+              {items.length})
             </p>
+          )}
+          {business && (
+            <Profile
+              key={business.id}
+              business={business}
+              saved={setBusiness}
+              count={items.filter((i) => i.spin_file).length}
+            />
           )}
           <form key={edit?.id ?? business?.id ?? 'profile'} onSubmit={submit}>
             <label>
-              {business ? 'Item name' : 'Business name'}
+              {business
+                ? labels(business.industry)[1] + ' name'
+                : 'Business name'}
               <input
                 name="name"
                 required
@@ -271,7 +284,7 @@ function Catalogue({ user }) {
             </label>
             {business ? (
               <label>
-                Price (₹)
+                Price (₹){business.industry === 'Hotels' ? ' per night' : ''}
                 <input
                   type="number"
                   name="price_inr"
@@ -301,7 +314,7 @@ function Catalogue({ user }) {
                   ? 'Create business'
                   : edit
                     ? 'Save changes'
-                    : 'Add item'}
+                    : 'Add ' + labels(business.industry)[1].toLowerCase()}
             </button>
             {edit && (
               <button
@@ -329,7 +342,7 @@ function Catalogue({ user }) {
                 setEdit(item)
                 setMessage('')
                 document
-                  .querySelector('.business form input')
+                  .querySelector('.business form:not(.vs-form) input')
                   ?.closest('form')
                   .scrollIntoView()
               }}
